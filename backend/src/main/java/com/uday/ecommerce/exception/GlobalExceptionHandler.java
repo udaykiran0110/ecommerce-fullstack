@@ -7,9 +7,8 @@ import java.util.LinkedHashMap;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
@@ -64,6 +63,28 @@ public class GlobalExceptionHandler {
             error.put("message",ex.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         }
+
+        @ExceptionHandler(EmailAlreadyExistsException.class)
+public ResponseEntity<Map<String, Object>> handleEmailAlreadyExists(
+        EmailAlreadyExistsException ex) {
+
+    Map<String, Object> error = new LinkedHashMap<>();
+
+    error.put("timestamp", LocalDateTime.now());
+    error.put("status", HttpStatus.CONFLICT.value());
+    error.put("error", "Conflict");
+    error.put("message", ex.getMessage());
+
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+}
+@ExceptionHandler(BadCredentialsException.class)
+public ResponseEntity<String> handleBadCredentials(
+        BadCredentialsException ex) {
+
+    return ResponseEntity
+            .status(HttpStatus.UNAUTHORIZED)
+            .body("Invalid email or password");
+}
     
 
     

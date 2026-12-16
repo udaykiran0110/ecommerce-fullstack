@@ -2,8 +2,6 @@ package com.uday.ecommerce.repository;
 
 import java.math.BigDecimal;
 import java.util.List;
-import com.uday.ecommerce.dto.ProductResponseDTO;
-import java.util.List;
 
 
 import org.springframework.data.jpa.repository.JpaRepository;

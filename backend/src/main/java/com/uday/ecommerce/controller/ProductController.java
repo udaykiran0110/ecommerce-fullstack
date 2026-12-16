@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.uday.ecommerce.dto.ProductRequestDTO;
@@ -61,7 +62,8 @@ public class ProductController {
     }
 
     // 3. Create a new product
-    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+        @PostMapping
     public ResponseEntity<ProductResponseDTO> createProduct(
             @Valid @RequestBody ProductRequestDTO dto) {
 
@@ -74,6 +76,7 @@ public class ProductController {
     }
 
     // 4. Update an existing product
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<ProductResponseDTO> updateProduct(
             @PathVariable Long id,
@@ -86,6 +89,7 @@ public class ProductController {
     }
 
     // 5. Delete a product
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteProduct(
             @PathVariable Long id) {
