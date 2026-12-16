@@ -12,7 +12,7 @@ import com.uday.ecommerce.repository.UserRepository;
 public class UserService {
     private final UserRepository userRepository;
 
-    private UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
     
     }

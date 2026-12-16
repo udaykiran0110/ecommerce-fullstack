@@ -7,8 +7,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.uday.ecommerce.dto.UserResponseDTO;
+import com.uday.ecommerce.dto.UserUpdateRequestDTO;
 import com.uday.ecommerce.service.UserService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 
@@ -27,5 +33,20 @@ public class UserController {
         UserResponseDTO response = userService.getUserProfile(principal.getName());
         return  ResponseEntity.ok(response);
     }
+
+    @PutMapping("/me")
+    public  ResponseEntity<UserResponseDTO> updateMyProfile(
+        Principal principal,
+        @Valid @RequestBody UserUpdateRequestDTO dto) {
+            
+            UserResponseDTO response =
+            userService.updateUserProfile(
+                principal.getName(),dto
+            );
+             return ResponseEntity.ok(response);
+        }
+
+       
+    
     
 }
