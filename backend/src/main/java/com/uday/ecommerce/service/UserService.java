@@ -1,8 +1,10 @@
 package com.uday.ecommerce.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.uday.ecommerce.dto.UserResponseDTO;
+import com.uday.ecommerce.dto.UserUpdateRequestDTO;
 import com.uday.ecommerce.entity.User;
 import com.uday.ecommerce.repository.UserRepository;
 
@@ -31,4 +33,17 @@ public class UserService {
         );
     }
     
+    //methhod to Update User Profile likely name
+
+    @Transactional
+    public UserResponseDTO updateUserProfile(
+        String email ,
+        UserUpdateRequestDTO dto) {
+            User user = userRepository.findByEmail(email)
+            .orElseThrow(()-> new RuntimeException("User not found"));
+
+            user.setName(dto.getName());
+            User updatedUser = userRepository.save(user);
+            return convertToDTO(updatedUser);
+        }
 }
