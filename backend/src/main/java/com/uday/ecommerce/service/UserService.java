@@ -5,7 +5,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.uday.ecommerce.dto.UserResponseDTO;
 import com.uday.ecommerce.dto.UserUpdateRequestDTO;
+import com.uday.ecommerce.entity.Role;
 import com.uday.ecommerce.entity.User;
+import com.uday.ecommerce.exception.ResourceNotFoundException;
 import com.uday.ecommerce.repository.UserRepository;
 
 
@@ -65,9 +67,40 @@ public class UserService {
         public UserResponseDTO getUserById(Long id) {
             User user = userRepository.findById(id)
             .orElseThrow(()-> new RuntimeException("User not found"));
-            return convertToDTO(user);
+            return convertToDTO(user); 
+
+
         }
 
+    
+        //Deleting a user with id
+
+       
+        public void deleteUser(Long id,String adminEmail) {
+            User user = userRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+            if(user.getEmail().equals(adminEmail)) {
+                throw new IllegalArgumentException(
+                    "You cannot delete Your own Account");
+             }
+
+             userRepository.delete(user);
+        }
+
+
+        //deleting own customer account
+
+        public void deleteMyAccount(String email) {
+            User user = userRepository.findByEmail(email)
+            .orElseThrow(()-> new ResourceNotFoundException("User not found"));
+
+            if(user.getRole() == Role.ADMIN) {
+                throw new IllegalArgumentException("ADMIN must use the admin account management process");
+
+            }
+            userRepository.delete(user);
+        }
 
 
 
