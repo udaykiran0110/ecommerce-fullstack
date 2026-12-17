@@ -60,6 +60,15 @@ public class UserService {
         }
 
 
+        //getting specific user by id
+
+        public UserResponseDTO getUserById(Long id) {
+            User user = userRepository.findById(id)
+            .orElseThrow(()-> new RuntimeException("User not found"));
+            return convertToDTO(user);
+        }
+
+
 
 
 
