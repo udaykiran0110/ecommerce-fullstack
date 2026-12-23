@@ -43,100 +43,93 @@ public class OrderService {
         this.userRepository = userRepository;
     }
 
-    @Transactional
-    public OrderResponseDTO placeOrder(String email) {
-     
-    //finding logged in user
+   
+@Transactional
+public OrderResponseDTO placeOrder(String email) {
 
+    // Find logged-in user
     User user = userRepository.findByEmail(email)
-        .orElseThrow(()-> new ResourceNotFoundException("No user Found"));
+        .orElseThrow(() -> new ResourceNotFoundException("No user Found"));
 
-
-    // finding users cart
-
+    // Find user's cart
     Cart cart = cartRepository.findByUserId(user.getId())
-        .orElseThrow(()-> new ResourceNotFoundException("Cart not Found"));
+        .orElseThrow(() -> new ResourceNotFoundException("Cart not Found"));
 
-    //validating empty cart
-
-    if(cart.getItems().isEmpty()) {
+    // Validate empty cart
+    if (cart.getItems().isEmpty()) {
         throw new IllegalArgumentException("Cart is Empty");
     }
 
-
-    // create new Order
-
+    // Create new order
     Order order = new Order();
     order.setUser(user);
-    order.setOrderNumber("ORD-"+UUID.randomUUID());
+    order.setOrderNumber("ORD-" + UUID.randomUUID());
     order.setStatus(OrderStatus.PENDING);
 
     BigDecimal totalAmount = BigDecimal.ZERO;
 
-    //convert cart Items into order items
+    // Convert cart items into order items
+    for (CartItem cartItem : cart.getItems()) {
 
-    for(CartItem cartItem : cart.getItems()) {
         Product product = cartItem.getProduct();
         Integer quantity = cartItem.getQuantity();
 
-        //validating stock
-
-        if(product.getStockQuantity() < quantity) {
+        // Validate stock
+        if (product.getStockQuantity() < quantity) {
             throw new IllegalArgumentException(
-                "Insufficient stock for" +product.getName();
+                "Insufficient stock for " + product.getName()
             );
         }
 
         BigDecimal subtotal = product.getPrice()
             .multiply(BigDecimal.valueOf(quantity));
 
-            OrderItem orderItem = new OrderItem();
-            orderItem.setOrder(order);
-            orderItem.setProduct(product);
-            orderItem.setProductName(product.getName());
-            orderItem.setPrice(product.getPrice());
-            orderItem.setQuantity(quantity);
-            orderItem.setSubtotal(subtotal);
+        OrderItem orderItem = new OrderItem();
+        orderItem.setOrder(order);
+        orderItem.setProduct(product);
+        orderItem.setProductName(product.getName());
+        orderItem.setPrice(product.getPrice());
+        orderItem.setQuantity(quantity);
+        orderItem.setSubtotal(subtotal);
 
-            order.getItems().add(orderItem);
+        order.getItems().add(orderItem);
 
-            totalAmount = totalAmount.add(subtotal);
+        totalAmount = totalAmount.add(subtotal);
 
-            //Deduct Stock
+        // Deduct stock
+        product.setStockQuantity(product.getStockQuantity() - quantity);
+    }
 
-            product.setStockQuantity(product.getStockQuantity()-quantity);
+    // Set total amount after processing all items
+    order.setTotalAmount(totalAmount);
 
-            order.setTotalAmount(totalAmount);  
+    // Save order after processing all items
+    Order savedOrder = orderRepository.save(order);
 
-            //save Order
+    // Clear cart
+    cart.getItems().clear();
 
-            Order savedOrder = orderRepository.save(order);
-
-            //clear cart
-            cart.getItems().clear();
-
-            // Build response
-
-        List<OrderItemResponseDTO> itemDTOs = savedOrder.getItems()
+    // Build response
+    List<OrderItemResponseDTO> itemDTOs = savedOrder.getItems()
         .stream()
-        .map(item-> new OrderItemResponseDTO(
+        .map(item -> new OrderItemResponseDTO(
             item.getProduct().getId(),
             item.getProductName(),
             item.getPrice(),
             item.getQuantity(),
             item.getSubtotal()
-        )).toList();
-        
-        return new OrderResponseDTO(
-            savedOrder.getId(),
-            savedOrder.getOrderNumber(),
-            itemDTOs,
-            savedOrder.getTotalAmount(),
-            savedOrder.getStatus(),
-            savedOrder.getCreatedAt()
-        );
-    }
+        ))
+        .toList();
 
-    }
+    return new OrderResponseDTO(
+        savedOrder.getId(),
+        savedOrder.getOrderNumber(),
+        itemDTOs,
+        savedOrder.getTotalAmount(),
+        savedOrder.getStatus(),
+        savedOrder.getCreatedAt()
+    );
+}
+
 
 }
