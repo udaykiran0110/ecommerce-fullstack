@@ -2,9 +2,14 @@ package com.uday.ecommerce.controller;
 
 import java.security.Principal;
 
+import org.springframework.data.domain.Pageable;
+import org.apache.catalina.connector.Response;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,5 +35,21 @@ public class OrderController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
-    
+
+    @GetMapping
+    public ResponseEntity<Page<OrderResponseDTO>> getMyOrders(
+            Principal principal,
+            Pageable pageable) {
+        Page<OrderResponseDTO> orders = orderService.getMyOrders(principal.getName(), pageable);
+        return ResponseEntity.ok(orders);
+    }
+
+    @GetMapping("/{orderId}")
+    public ResponseEntity<OrderResponseDTO> getOrderById(
+            @PathVariable Long orderId, Principal principal) {
+        OrderResponseDTO response = orderService.getOrderById(principal.getName(), orderId);
+
+        return ResponseEntity.ok(response);
+    }
+
 }
