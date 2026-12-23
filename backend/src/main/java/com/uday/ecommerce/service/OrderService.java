@@ -1,0 +1,142 @@
+package com.uday.ecommerce.service;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+
+import com.uday.ecommerce.repository.OrderRepository;
+import com.uday.ecommerce.dto.OrderItemResponseDTO;
+import com.uday.ecommerce.dto.OrderResponseDTO;
+import com.uday.ecommerce.entity.Cart;
+import com.uday.ecommerce.entity.CartItem;
+import com.uday.ecommerce.entity.Order;
+import com.uday.ecommerce.entity.OrderItem;
+import com.uday.ecommerce.entity.OrderStatus;
+import com.uday.ecommerce.entity.Product;
+import com.uday.ecommerce.entity.User;
+import com.uday.ecommerce.exception.ResourceNotFoundException;
+import com.uday.ecommerce.repository.CartRepository;
+import com.uday.ecommerce.repository.ProductRepository;
+import com.uday.ecommerce.repository.UserRepository;
+
+import jakarta.transaction.Transactional;
+
+@Service
+public class OrderService {
+
+    private final OrderRepository orderRepository;
+    private final CartRepository cartRepository;
+    private final ProductRepository productRepository;
+    private final UserRepository userRepository;
+
+    public OrderService(
+            OrderRepository orderRepository,
+            CartRepository cartRepository,
+            ProductRepository productRepository,
+            UserRepository userRepository) {
+
+        this.orderRepository = orderRepository;
+        this.cartRepository = cartRepository;
+        this.productRepository = productRepository;
+        this.userRepository = userRepository;
+    }
+
+    @Transactional
+    public OrderResponseDTO placeOrder(String email) {
+     
+    //finding logged in user
+
+    User user = userRepository.findByEmail(email)
+        .orElseThrow(()-> new ResourceNotFoundException("No user Found"));
+
+
+    // finding users cart
+
+    Cart cart = cartRepository.findByUserId(user.getId())
+        .orElseThrow(()-> new ResourceNotFoundException("Cart not Found"));
+
+    //validating empty cart
+
+    if(cart.getItems().isEmpty()) {
+        throw new IllegalArgumentException("Cart is Empty");
+    }
+
+
+    // create new Order
+
+    Order order = new Order();
+    order.setUser(user);
+    order.setOrderNumber("ORD-"+UUID.randomUUID());
+    order.setStatus(OrderStatus.PENDING);
+
+    BigDecimal totalAmount = BigDecimal.ZERO;
+
+    //convert cart Items into order items
+
+    for(CartItem cartItem : cart.getItems()) {
+        Product product = cartItem.getProduct();
+        Integer quantity = cartItem.getQuantity();
+
+        //validating stock
+
+        if(product.getStockQuantity() < quantity) {
+            throw new IllegalArgumentException(
+                "Insufficient stock for" +product.getName();
+            );
+        }
+
+        BigDecimal subtotal = product.getPrice()
+            .multiply(BigDecimal.valueOf(quantity));
+
+            OrderItem orderItem = new OrderItem();
+            orderItem.setOrder(order);
+            orderItem.setProduct(product);
+            orderItem.setProductName(product.getName());
+            orderItem.setPrice(product.getPrice());
+            orderItem.setQuantity(quantity);
+            orderItem.setSubtotal(subtotal);
+
+            order.getItems().add(orderItem);
+
+            totalAmount = totalAmount.add(subtotal);
+
+            //Deduct Stock
+
+            product.setStockQuantity(product.getStockQuantity()-quantity);
+
+            order.setTotalAmount(totalAmount);  
+
+            //save Order
+
+            Order savedOrder = orderRepository.save(order);
+
+            //clear cart
+            cart.getItems().clear();
+
+            // Build response
+
+        List<OrderItemResponseDTO> itemDTOs = savedOrder.getItems()
+        .stream()
+        .map(item-> new OrderItemResponseDTO(
+            item.getProduct().getId(),
+            item.getProductName(),
+            item.getPrice(),
+            item.getQuantity(),
+            item.getSubtotal()
+        )).toList();
+        
+        return new OrderResponseDTO(
+            savedOrder.getId(),
+            savedOrder.getOrderNumber(),
+            itemDTOs,
+            savedOrder.getTotalAmount(),
+            savedOrder.getStatus(),
+            savedOrder.getCreatedAt()
+        );
+    }
+
+    }
+
+}
