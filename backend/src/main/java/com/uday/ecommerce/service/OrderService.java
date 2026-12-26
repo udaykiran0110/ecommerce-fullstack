@@ -186,4 +186,63 @@ public class OrderService {
                 order.getCreatedAt());
     }
 
+    @Transactional
+    public OrderResponseDTO cancelOrder(String email, Long orderId) {
+
+        // finding User
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User Not Found"));
+
+        // finding the user belonged to the user
+
+        Order order = orderRepository.findByIdAndUserId(orderId, user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Order not Found"));
+
+        // checking whether order can be cancelled or not
+
+        if (order.getStatus() != OrderStatus.PENDING &&
+                order.getStatus() != OrderStatus.CONFIRMED) {
+            throw new IllegalArgumentException("Order cannot be Cancelled");
+
+        }
+
+        // restoring product Stock
+
+        for(OrderItem item: order.getItems()){
+            Product product =  item.getProduct();
+
+            product.setStockQuantity(
+                product.getStockQuantity() + item.getQuantity()
+            );
+        }
+
+        //updating Order Status
+
+        order.setStatus(OrderStatus.CANCELLED);
+
+        //Cconverting Order Items into DTOs
+
+        List<OrderItemResponseDTO> itemDTOs = order.getItems()
+        .stream()
+        .map(item -> new OrderItemResponseDTO(
+            item.getProduct().getId(),
+            item.getProductName(),
+            item.getPrice(),
+            item.getQuantity(),
+            item.getSubtotal()
+        )).toList();
+
+  // RETURNING ORDER Response
+
+        return  new OrderResponseDTO(
+            order.getId(),
+            order.getOrderNumber(),
+            itemDTOs,
+            order.getTotalAmount(),
+            order.getStatus(),
+            order.getCreatedAt()
+        );
+    }
+
 }
