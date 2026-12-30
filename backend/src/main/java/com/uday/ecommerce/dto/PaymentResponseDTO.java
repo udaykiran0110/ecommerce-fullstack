@@ -21,7 +21,7 @@ public class PaymentResponseDTO {
 
     public PaymentResponseDTO(
         Long paymentId,
-        Long OrderId,
+        Long orderId,
         BigDecimal amount,
         PaymentStatus status,
         String paymentMethod,

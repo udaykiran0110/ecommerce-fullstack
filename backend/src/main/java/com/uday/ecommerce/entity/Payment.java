@@ -32,8 +32,8 @@ public class Payment {
     private PaymentStatus status;
 
     private String paymentMethod;
-    private String gateWayOrderId;
-    private String gatewayPaymentId;
+    private String razorpayOrderId;
+    private String razorpayaymentId;
     private LocalDateTime createdAt;
 
     public Payment() {
@@ -85,20 +85,20 @@ public class Payment {
         this.paymentMethod = paymentMethod;
     }
 
-    public String getGateWayOrderId() {
-        return gateWayOrderId;
+    public String getRazorpayOrderId() {
+        return razorpayOrderId;
     }
 
-    public void setGateWayOrderId(String gateWayOrderId) {
-        this.gateWayOrderId = gateWayOrderId;
+    public void setRazorpayOrderId(String razorpayOrderId) {
+        this.razorpayOrderId = razorpayOrderId;
     }
 
-    public String getGatewayPaymentId() {
-        return gatewayPaymentId;
+    public String getRazorpayaymentId() {
+        return razorpayaymentId;
     }
 
-    public void setGatewayPaymentId(String gatewayPaymentId) {
-        this.gatewayPaymentId = gatewayPaymentId;
+    public void setRazorpayaymentId(String razorpayaymentId) {
+        this.razorpayaymentId = razorpayaymentId;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -108,6 +108,8 @@ public class Payment {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
+
+   
     
     
 }
